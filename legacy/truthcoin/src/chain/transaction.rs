@@ -12,12 +12,12 @@ pub struct Transaction {
 
 impl Transaction {
     pub fn new(from: String, to: String, amount: f64) -> Self {
-        return Transaction {
+        Transaction {
             from,
             to,
             amount,
             timestamp: Utc::now().timestamp(),
-        };
+        }
     }
 }
 
