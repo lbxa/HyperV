@@ -28,14 +28,14 @@ impl Blockchain {
                 100.0,
             )],
         );
-        return Blockchain {
+        Blockchain {
             chain: vec![genesis_block],
             transactions_per_block,
             total_staked: 0.0,
             reward_amount,
             validators: HashMap::new(),
             mempool: VecDeque::new(),
-        };
+        }
     }
 
     pub fn stake(&mut self, validator: String, amount: f64) {
@@ -70,38 +70,30 @@ impl Blockchain {
     }
 
     pub fn mine_block(&mut self) {
-        let mut transactions = Vec::new();
-        for _ in 0..self.transactions_per_block {
-            if let Some(tx) = self.mempool.pop_front() {
-                transactions.push(tx);
-            } else {
-                break;
-            }
+        let count = self.transactions_per_block.min(self.mempool.len());
+        if count == 0 {
+            return;
         }
+        let Some(validator) = self.select_validator() else {
+            println!("Error: No validators available to mine the block");
+            return;
+        };
 
-        if !transactions.is_empty() {
-            if let Some(validator) = self.select_validator() {
-                let previous_block = self.chain.last().unwrap();
-                let new_block = Block::new(
-                    previous_block.index + 1,
-                    previous_block.hash.clone(),
-                    validator.clone(),
-                    transactions,
-                );
-                self.chain.push(new_block);
+        let previous = self.chain.last().unwrap();
+        self.chain.push(Block::new(
+            previous.index + 1,
+            previous.hash.clone(),
+            validator.clone(),
+            self.mempool.drain(..count).collect(),
+        ));
 
-                // reward the validator
-                if let Some(stake) = self.validators.get_mut(&validator) {
-                    *stake += self.reward_amount;
-                    self.total_staked += self.reward_amount;
-                    println!(
-                        "{} was selected as validator and received {} coins as reward",
-                        validator, self.reward_amount
-                    );
-                }
-            } else {
-                println!("Error: No validators available to mine the block");
-            }
+        if let Some(stake) = self.validators.get_mut(&validator) {
+            *stake += self.reward_amount;
+            self.total_staked += self.reward_amount;
+            println!(
+                "{} was selected as validator and received {} coins as reward",
+                validator, self.reward_amount
+            );
         }
     }
 
@@ -121,7 +113,7 @@ impl Blockchain {
             }
             random_point -= stake;
         }
-        return None;
+        None
     }
 
     pub fn is_chain_valid(&self) -> bool {
@@ -136,6 +128,27 @@ impl Blockchain {
             }
         }
 
-        return true;
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mining_waits_for_a_validator_and_rewards_it_once() {
+        let mut chain = Blockchain::new(1, 2.0);
+        chain.add_transaction(Transaction::new("Alice".into(), "Bob".into(), 1.0));
+        chain.mine_block();
+        assert_eq!(chain.mempool.len(), 1);
+        chain.stake("Alice".into(), 10.0);
+        chain.mine_block();
+        chain.mine_block();
+        assert_eq!(chain.chain.len(), 2);
+        assert_eq!(chain.validators["Alice"], 12.0);
+        assert!(chain.is_chain_valid());
+        chain.chain[1].transactions.clear();
+        assert!(!chain.is_chain_valid());
     }
 }

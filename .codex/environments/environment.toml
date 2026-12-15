@@ -1,0 +1,15 @@
+version = 1
+name = "HyperV"
+
+[setup]
+script = "bash scripts/setup.sh"
+
+[[actions]]
+name = "Verify fast"
+icon = "run"
+command = "bash scripts/verify-fast.sh"
+
+[[actions]]
+name = "Verify full"
+icon = "run"
+command = "bash scripts/verify.sh"

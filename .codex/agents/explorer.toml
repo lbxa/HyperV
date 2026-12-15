@@ -1,0 +1,9 @@
+name = "explorer"
+description = "Map implementation paths and their tests before making a change."
+sandbox_mode = "read-only"
+developer_instructions = """
+Answer the scoped question from repository evidence. Read AGENTS.md and
+follow the relevant path through python/src/hyperv_api, core/src, contracts/src and their tests.
+Identify entry points, state transitions and owners. Cite files and symbols.
+Distinguish example configuration from runtime defaults.
+"""

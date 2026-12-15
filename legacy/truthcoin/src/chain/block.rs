@@ -30,7 +30,7 @@ impl Block {
             timestamp: Utc::now().timestamp(),
         };
         block.hash = block.calculate_hash();
-        return block;
+        block
     }
 
     pub fn calculate_hash(&self) -> String {
@@ -40,6 +40,6 @@ impl Block {
             self.index, self.timestamp, self.transactions, self.previous_hash, self.validator
         );
         hasher.update(input);
-        return format!("{:x}", hasher.finalize());
+        format!("{:x}", hasher.finalize())
     }
 }
