@@ -16,11 +16,13 @@ cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo build --workspace --all-targets --all-features --locked
 cargo test --workspace --all-features --locked
 
+uv run --project python --locked python -m unittest discover -s scripts
 uv run --project python --locked python scripts/generate-core-client.py --check
 (
   cd python
-  uv run --locked ruff check --config pyproject.toml src tests ../examples/episode.py
-  uv run --locked ruff format --check --config pyproject.toml src tests ../examples/episode.py
+  files=(src tests ../examples/episode.py ../scripts/*release*.py)
+  uv run --locked ruff check --config pyproject.toml "${files[@]}"
+  uv run --locked ruff format --check --config pyproject.toml "${files[@]}"
 )
 uv run --project python --locked pytest python/tests
 uv build python --out-dir python/dist

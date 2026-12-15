@@ -26,6 +26,8 @@ for a future native consensus layer.
 
 ## Run locally
 
+Download a [prebuilt release](docs/releases.md) or build from source below.
+
 On macOS or Linux with an x86-64 or ARM64 CPU, install Rust through rustup
 and have a C compiler, Bash, curl, tar, jq and either shasum or sha256sum
 on your path. Run these commands from the checkout root.
