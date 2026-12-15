@@ -48,3 +48,27 @@ checks you ran. Report any checks that were blocked.
 Keep credentials, databases, message transcripts and unrevealed ballots out
 of examples, test output and issues. For sensitive reports follow the
 [security policy](SECURITY.md).
+
+## Publish a release
+
+Use a stable `vMAJOR.MINOR.PATCH` tag. Update the workspace version in
+`Cargo.toml` and the client version in `python/pyproject.toml` together.
+Refresh both lockfiles with `cargo check -p hyperv-core` and
+`uv lock --project python`. The protocol, HTTP API and contract ABI have
+independent versions.
+
+After CI passes and the change lands on `master`, run these commands from
+a clean, up-to-date checkout of that branch.
+
+```sh
+tag=$(python3 scripts/release_version.py)
+git tag -a "$tag" -m "HyperV $tag"
+git push origin "refs/tags/$tag"
+```
+
+The [release workflow](.github/workflows/release.yml) reruns verification,
+tests the [downloads](docs/releases.md) on Linux and macOS, then publishes
+to GitHub Releases. To test packaging locally, run
+`bash scripts/package-release.sh` with Python 3.12 and uv installed.
+For a transient failure, rerun the failed jobs on the same tag. If the
+code needs a fix, publish a new patch version.
